@@ -21,7 +21,11 @@ MovieQuest is a modern, responsive, and high-performance movie discovery platfor
   - Public profile and watchlist sharing (`/profile/[id]`) with one-click social sharing to X (Twitter).
 - ⭐ **Movie Ratings & Reviews**: Post star ratings and film critiques across movie detail pages.
 - 🎥 **Rich Movie Details**: Cast & crew carousels, official YouTube trailers, streaming/rental provider feeds, and financial trivia.
-- 🌓 **Theme Customization**: Fluid dark and light mode toggle with system preference detection.
+- 🌓 **Theme Customization**: Light theme by default, with a dark mode toggle and saved user preference.
+
+- **Editorial discovery pages:** Film-led landing page, numbered genre directory, refined genre results, and shared poster-first movie cards.
+- **Community feedback:** Reviews at `/testimonials` show submitted feedback with perspective filters and one authenticated submission form.
+- **Vercel Analytics:** Integrated globally using `@vercel/analytics/next`.
 
 ---
 
@@ -101,6 +105,32 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Deploying on Vercel
+
+Configure environment variables under **Project → Settings → Environment Variables** before deploying. Local `.env.local` values are not automatically available to Vercel.
+
+- Set `AUTH_SECRET` (or the supported legacy name `NEXTAUTH_SECRET`) for **both Production and Preview**. Next.js uses production mode for preview builds too; a missing secret stops page-data collection for the auth route. Generate a secure value with `openssl rand -base64 33`. Preserve an existing production secret to avoid invalidating sessions.
+- Configure `TMDB_API_KEY` and `MONGODB_URI` in each environment that needs movie data and database features.
+- Add Google credentials if enabling Google sign-in, and register the appropriate callback URLs. Guest sign-in still requires an auth secret in deployed environments.
+- Configure the server-side `FORM_KEY` for contact-form delivery.
+- Redeploy after changing environment variables; existing deployments do not receive the changes.
+
+### Analytics
+
+The root layout includes Vercel Analytics. Enable **Web Analytics** in the Vercel project dashboard and deploy the application to start collecting page views. Local development does not establish that production events are being received.
+
+### Image delivery
+
+`next.config.ts` sets `images.unoptimized: true`. Images load directly from their configured source URLs rather than being transformed by Vercel Image Optimization. The landing page and movie cards request sized TMDB CDN variants directly; some detail-page artwork still requests original-size assets. This avoids Vercel image-transformation usage for these components; normal source-CDN requests and other hosting usage still apply.
+
+### Troubleshooting
+
+- **Missing auth secret during page-data collection:** Check the Preview scope as well as Production, then redeploy.
+- **Conflicting `/icon.svg` or `/favicon.ico` routes:** Keep the canonical files in `public/`; do not add duplicate files with these names under `src/app/`.
+- **ESLint peer-dependency warnings:** The current ESLint 10 and Next ESLint configuration have plugin compatibility warnings. These are separate from the missing-auth-secret build failure.
 
 ---
 
