@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Star, Clock, Bookmark, Film } from 'lucide-react';
+import { Star, Bookmark, Film } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Movie } from '@/types/api';
 import Image from 'next/image';
@@ -69,109 +67,36 @@ export function ResultCard({ movie }: { movie: Movie }) {
     [];
 
   return (
-    <Card className="group relative bg-card/60 hover:bg-card/90 border border-border/60 hover:border-primary/50 transition-all duration-300 overflow-hidden h-full flex flex-col rounded-2xl shadow-sm hover:shadow-xl hover:shadow-primary/5">
-      {/* Poster Container */}
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-muted">
-        <Link href={`/movie/${movie.id}`} className="block w-full h-full relative">
+    <article className="group flex h-full min-w-0 flex-col">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-muted">
+        <Link href={`/movie/${movie.id}`} className="relative block h-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label={`View ${movie.title}`}>
           {posterUrl ? (
-            <Image
-              src={posterUrl}
-              alt={movie.title}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              loading="lazy"
-            />
+            <Image src={posterUrl} alt={movie.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 230px" className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" loading="lazy" />
           ) : (
-            <div className="flex flex-col items-center justify-center h-full bg-muted/60 text-muted-foreground p-4 text-center">
-              <Film className="h-10 w-10 mb-2 opacity-40" />
-              <span className="text-xs font-medium">No Poster Available</span>
-            </div>
+            <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted-foreground"><Film className="h-8 w-8" /><span className="text-xs">Poster unavailable</span></div>
           )}
-
-          {/* Backdrop gradient on hover */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-          {/* Quick detail overlay at bottom of poster on hover */}
-          <div className="absolute bottom-2 left-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-            <p className="text-[11px] text-white/90 line-clamp-2 leading-tight">
-              {movie.overview || 'No synopsis provided.'}
-            </p>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-16 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
+            <span className="text-xs font-medium text-white">Explore film ↗</span>
           </div>
         </Link>
-
-        {/* Rating badge */}
-        <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
-          <Badge
-            className={cn(
-              'font-semibold backdrop-blur-md border text-xs px-2 py-0.5 shadow-md flex items-center gap-1',
-              movie.vote_average >= 7.5
-                ? 'bg-emerald-500/90 text-white border-emerald-400/40'
-                : movie.vote_average >= 6.0
-                ? 'bg-amber-500/90 text-white border-amber-400/40'
-                : movie.vote_average > 0
-                ? 'bg-rose-500/90 text-white border-rose-400/40'
-                : 'bg-zinc-700/90 text-white border-zinc-600/40'
-            )}
-          >
-            <Star className="h-3 w-3 fill-current text-white" />
-            {movie.vote_average > 0 ? movie.vote_average.toFixed(1) : 'NR'}
-          </Badge>
-        </div>
-
-        {/* Bookmark Action Button (Sibling to Link, not nested inside) */}
-        <button
-          onClick={handleBookmark}
-          aria-label={isBookmarked ? 'Remove from watchlist' : 'Add to watchlist'}
-          className={cn(
-            'absolute top-2.5 left-2.5 z-10 p-2 rounded-full backdrop-blur-md border transition-all duration-200 cursor-pointer',
-            isBookmarked
-              ? 'bg-primary text-primary-foreground border-primary shadow-lg scale-105'
-              : 'bg-black/60 text-white/80 hover:text-white border-white/20 hover:bg-black/80 opacity-0 group-hover:opacity-100'
-          )}
-        >
-          <Bookmark className={cn('h-3.5 w-3.5', isBookmarked && 'fill-current')} />
+        <button type="button" onClick={handleBookmark} aria-pressed={isBookmarked}
+          aria-label={`${isBookmarked ? 'Remove' : 'Save'} ${movie.title} ${isBookmarked ? 'from' : 'to'} watchlist`}
+          className={cn('absolute right-3 top-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white', isBookmarked ? 'bg-white text-black' : 'bg-black/65 text-white hover:bg-black/90')}>
+          <Bookmark className={cn('h-4 w-4', isBookmarked && 'fill-current')} />
         </button>
       </div>
-
-      {/* Card Content / Details */}
-      <CardContent className="p-3.5 flex-grow flex flex-col justify-between">
-        <div>
-          <Link href={`/movie/${movie.id}`}>
-            <h3
-              className="font-semibold text-sm line-clamp-1 text-foreground group-hover:text-primary transition-colors duration-200"
-              title={movie.title}
-            >
-              {movie.title}
-            </h3>
-          </Link>
-          <div className="flex items-center justify-between mt-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1 font-medium">
-              <Clock className="h-3 w-3 text-muted-foreground/70" />
-              {formattedYear || 'Unknown'}
-            </span>
-            {movie.vote_count ? (
-              <span className="text-[11px] text-muted-foreground/80">
-                {movie.vote_count.toLocaleString()} votes
-              </span>
-            ) : null}
-          </div>
+      <div className="flex flex-1 flex-col pt-3.5 pb-2">
+        <div className="mb-1.5 flex items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
+          <span>{formattedYear || 'Release TBA'}</span>
+          <span className="inline-flex items-center gap-1.5" aria-label={movie.vote_average > 0 ? `Rating ${movie.vote_average.toFixed(1)} out of 10` : 'Not rated'}>
+            <Star aria-hidden="true" className="h-3 w-3 fill-current" />{movie.vote_average > 0 ? <><span className="font-medium text-foreground">{movie.vote_average.toFixed(1)}</span><span>/ 10</span></> : 'Not rated'}
+          </span>
         </div>
-
-        {/* Genre Badges */}
-        {genreNames.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2.5">
-            {genreNames.slice(0, 2).map((gName, idx) => (
-              <span
-                key={idx}
-                className="px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-muted text-muted-foreground border border-border/40"
-              >
-                {gName}
-              </span>
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        <Link href={`/movie/${movie.id}`} className="rounded-sm focus-visible:outline-2 focus-visible:outline-primary">
+          <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary" title={movie.title}>{movie.title}</h3>
+        </Link>
+        {genreNames.length > 0 && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{genreNames.slice(0, 2).join(' · ')}</p>}
+      </div>
+    </article>
   );
 }

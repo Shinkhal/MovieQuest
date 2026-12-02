@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, MapPin, Send, MessageCircle, HelpCircle, Sparkles } from 'lucide-react';
+import { Send, MessageCircle, HelpCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ContactPage() {
@@ -43,10 +43,10 @@ export default function ContactPage() {
         toast.success(result.message || 'Thank you! Your message has been sent successfully.');
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        toast.error(result.error || 'Failed to deliver message. Please reach out directly to shinkhalsinha@gmail.com');
+        toast.error(result.error || 'Failed to deliver message. Please try again later.');
       }
     } catch (err) {
-      toast.error('Network error. Please try again or email shinkhalsinha@gmail.com directly.');
+      toast.error('Network error. Please try again later.');
     } finally {
       setLoading(false);
     }
@@ -95,57 +95,6 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* Left: Contact Info & FAQ */}
           <div className="lg:col-span-5 space-y-6">
-            <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-6 shadow-sm">
-              <CardHeader className="p-0 pb-6 border-b border-border/40">
-                <CardTitle className="text-lg font-bold">Contact Details</CardTitle>
-                <CardDescription className="text-xs text-muted-foreground">
-                  Reach out directly via email or phone
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0 pt-6 space-y-5">
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 flex-shrink-0">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                      Email
-                    </span>
-                    <a
-                      href="mailto:shinkhalsinha@gmail.com"
-                      className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-                    >
-                      shinkhalsinha@gmail.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 flex-shrink-0">
-                    <Phone className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                      Phone
-                    </span>
-                    <p className="text-sm font-medium text-foreground">+91 9431063696</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 flex-shrink-0">
-                    <MapPin className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                      Location
-                    </span>
-                    <p className="text-sm font-medium text-foreground">Jalandhar, Punjab, India</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
             {/* Quick FAQs */}
             <div className="space-y-3">
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 px-1">
