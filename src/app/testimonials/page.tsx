@@ -1,165 +1,52 @@
 'use client';
 
 import { useState } from 'react';
+import { useSession, signIn } from 'next-auth/react';
+import { useTestimonials, useSubmitTestimonial } from '@/lib/testimonial-api';
 import { toast } from 'sonner';
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { MessageSquare, Star, Sparkles, Send } from "lucide-react";
-import TestimonialSection from "@/components/Testimonials";
-import { useSubmitTestimonial } from "@/lib/testimonial-api";
+import './reviews.css';
 
 export default function TestimonialsPage() {
-  const [form, setForm] = useState({
-    name: '',
-    role: '',
-    feedback: '',
-    avatar: '',
-  });
+  const { data: session, status } = useSession();
+  const reviews = useTestimonials();
+  const submit = useSubmitTestimonial();
+  const [filter, setFilter] = useState('All voices');
+  const [form, setForm] = useState({ name: '', role: 'Film Lover', feedback: '' });
+  const roles = ['All voices', 'Film Lover', 'Casual Viewer', 'Film Critic'];
+  const visible = (reviews.data || []).filter(review => filter === 'All voices' || review.role === filter || (filter === 'Film Lover' && review.role === 'Cinephile') || (filter === 'Film Critic' && review.role === 'Movie Critic'));
 
-  const submitMutation = useSubmitTestimonial();
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-      avatar: name === 'name' && value ? value.charAt(0).toUpperCase() : prev.avatar,
-    }));
-  };
-
-  const handleRoleChange = (value: string) => {
-    setForm((prev) => ({
-      ...prev,
-      role: value,
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!form.name || !form.role || !form.feedback) {
-      toast.error('Please fill all required fields');
-      return;
-    }
-
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session?.user) { signIn(); return; }
     try {
-      await submitMutation.mutateAsync({
-        name: form.name,
-        role: form.role,
-        feedback: form.feedback,
-        avatar: form.avatar || form.name.charAt(0).toUpperCase(),
-      });
-      toast.success('Thank you for sharing your feedback!');
-      setForm({ name: '', role: '', feedback: '', avatar: '' });
-    } catch (error) {
-      toast.error('Failed to submit testimonial. Please try again.');
-    }
-  };
+      await submit.mutateAsync({ ...form, name: form.name.trim() || session.user.name || '', feedback: form.feedback.trim() });
+      toast.success('Thank you for sharing your review.');
+      setForm({ name: '', role: 'Film Lover', feedback: '' });
+    } catch { toast.error('Your review couldn’t be submitted. Please try again.'); }
+  }
 
   return (
-    <main className="min-h-screen bg-background text-foreground pb-20">
-      {/* Header */}
-      <section className="relative py-16 px-4 border-b border-border/40 bg-gradient-to-b from-primary/10 via-background to-background">
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <MessageSquare className="h-3.5 w-3.5" />
-            Community Voice
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-            User <span className="text-primary">Reviews & Feedback</span>
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto">
-            See what cinephiles and casual moviegoers have to say about MovieQuest.
-          </p>
-        </div>
-      </section>
-
-      {/* Testimonials Wall Showcase */}
-      <div className="pt-8">
-        <TestimonialSection />
+    <main className="reviews-page">
+      <header className="reviews-header">
+        <p className="reviews-kicker">The community notebook</p>
+        <div className="reviews-heading"><h1>For the love<br /><em>of finding films.</em></h1><div><p>How does MovieQuest fit into your movie nights? Read experiences from fellow viewers, or leave a note of your own.</p><a href="#write-review">Share your experience ↗</a></div></div>
+      </header>
+      <div className="reviews-layout">
+        <section aria-label="Community reviews" className="reviews-feed">
+          <div className="reviews-filter" role="group" aria-label="Filter reviews by perspective">{roles.map(role => <button key={role} type="button" aria-pressed={filter === role} onClick={() => setFilter(role)}>{role}</button>)}</div>
+          <p className="reviews-count" aria-live="polite">{reviews.isLoading ? 'Loading community notes…' : `${visible.length} ${visible.length === 1 ? 'review' : 'reviews'}`}</p>
+          {reviews.isError ? <div className="reviews-empty"><h2>Reviews couldn’t load.</h2><button onClick={() => reviews.refetch()}>Try again ↗</button></div> : reviews.isLoading ? <div className="reviews-placeholder animate-pulse" aria-label="Loading reviews" /> : visible.length === 0 ? <div className="reviews-empty"><span aria-hidden="true">“</span><h2>A space for your perspective.</h2><p>{filter === 'All voices' ? 'No community reviews yet. Tell us what works, what could be better, and what keeps you exploring.' : 'No reviews from this perspective yet. Try another filter or share your own experience.'}</p><a href="#write-review">Write the first note ↗</a></div> : visible.map((review, index) => <article className="review-note" key={review.id || index}><blockquote>{review.feedback}</blockquote><footer><span className="review-initial" aria-hidden="true">{review.name.charAt(0).toUpperCase()}</span><div><h2>{review.name}</h2><p>{review.role}</p></div></footer></article>)}
+        </section>
+        <aside id="write-review" className="review-compose">
+          <p className="reviews-kicker">Your voice belongs here</p><h2>Leave a note.</h2><p>What’s working? What’s missing? Share an honest review of your experience with MovieQuest.</p>
+          {status === 'loading' ? <p role="status">Checking sign-in…</p> : session?.user ? <form onSubmit={handleSubmit}>
+            <label htmlFor="review-name">Your name</label><input id="review-name" minLength={2} maxLength={50} required value={form.name || session.user.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} />
+            <label htmlFor="review-role">Your perspective</label><select id="review-role" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })}>{['Film Lover', 'Casual Viewer', 'Film Critic', 'Cinephile', 'Film Student', 'Director / Filmmaker'].map(role => <option key={role}>{role}</option>)}</select>
+            <label htmlFor="review-feedback">Your experience</label><textarea id="review-feedback" required minLength={5} maxLength={500} rows={6} placeholder="Tell us about your experience…" value={form.feedback} onChange={e => setForm({ ...form, feedback: e.target.value })} /><span className="review-character-count">{form.feedback.length} / 500</span>
+            <button disabled={submit.isPending} type="submit">{submit.isPending ? 'Publishing…' : 'Publish review ↗'}</button>
+          </form> : <div className="review-signin"><p>Sign in to share your review with the community.</p><button onClick={() => signIn()}>Sign in to write a review ↗</button></div>}
+        </aside>
       </div>
-
-      {/* Submit Testimonial Card */}
-      <section className="max-w-2xl mx-auto px-4 sm:px-6 pt-12">
-        <Card className="rounded-2xl border border-border/70 bg-card/70 backdrop-blur-md shadow-xl overflow-hidden">
-          <CardHeader className="border-b border-border/40 bg-muted/20 pb-6">
-            <CardTitle className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              Leave Your Testimonial
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm text-muted-foreground">
-              Help us improve MovieQuest by sharing your thoughts and favorite features.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="p-6 sm:p-8">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Your Full Name
-                </Label>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="e.g. Alex Morgan"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                  className="rounded-xl bg-background/60 border-border/80"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="role" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Your Role / Profile
-                </Label>
-                <Select onValueChange={handleRoleChange} value={form.role}>
-                  <SelectTrigger className="rounded-xl bg-background/60 border-border/80 text-foreground">
-                    <SelectValue placeholder="Select your perspective" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border border-border">
-                    <SelectItem value="Movie Critic">Movie Critic</SelectItem>
-                    <SelectItem value="Casual Viewer">Casual Viewer</SelectItem>
-                    <SelectItem value="Cinephile">Cinephile</SelectItem>
-                    <SelectItem value="Film Student">Film Student</SelectItem>
-                    <SelectItem value="Director / Filmmaker">Director / Filmmaker</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="feedback" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Your Experience / Review
-                </Label>
-                <Textarea
-                  id="feedback"
-                  name="feedback"
-                  placeholder="What do you love most about MovieQuest? How has it helped your film discovery?"
-                  value={form.feedback}
-                  onChange={handleChange}
-                  required
-                  rows={4}
-                  className="rounded-xl bg-background/60 border-border/80 resize-none"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={submitMutation.isPending}
-                className="w-full py-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm shadow-md gap-2"
-              >
-                <Send className="h-4 w-4" />
-                {submitMutation.isPending ? 'Submitting...' : 'Submit Testimonial'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </section>
     </main>
   );
 }

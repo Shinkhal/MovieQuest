@@ -1,6 +1,6 @@
 import { getGenresServer } from '@/lib/api';
 import { GenreCard } from '@/components/genres/GenreCard';
-import { Sparkles, Film } from 'lucide-react';
+import './genres.css';
 
 const FALLBACK_GENRES = [
   { id: 28, name: 'Action' },
@@ -35,27 +35,16 @@ export default async function GenresPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground pb-20">
-      {/* Hero Header */}
-      <section className="relative py-16 px-4 border-b border-border/40 bg-gradient-to-b from-primary/10 via-background to-background">
-        <div className="max-w-5xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-            <Sparkles className="h-3.5 w-3.5" />
-            Curated Categories
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-            Explore by <span className="text-primary">Genre</span>
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-xl mx-auto">
-            From adrenaline-packed action blockbusters to heartwarming indie dramas, find movies tailored to your exact mood.
-          </p>
-        </div>
-      </section>
-
+      <header className="genre-directory-header">
+        <p className="genre-kicker">The MovieQuest collection</p>
+        <div className="genre-directory-intro"><h1>Follow your<br /><em>kind of cinema.</em></h1>
+        <p>Big adventures, quiet dramas, and everything in between. Pick a genre and find a film worth your evening.</p></div>
+      </header>
       {/* Genre Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {genres.map((genre) => (
-            <GenreCard key={genre.id} genre={genre} />
+      <div className="genre-directory-body">
+        <div className="genre-directory-label"><span>Browse the collection</span><span>{genres.length} genres</span></div><div className="genre-directory-grid">
+          {genres.map((genre, index) => (
+            <GenreCard key={genre.id} genre={genre} index={index} />
           ))}
         </div>
       </div>

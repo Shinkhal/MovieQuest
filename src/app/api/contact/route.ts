@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const formKey = process.env.FORM_KEY || process.env.NEXT_PUBLIC_FORM_KEY;
     if (!formKey) {
       return NextResponse.json(
-        { error: 'Contact form service is not configured. Please email shinkhalsinha@gmail.com directly.' },
+        { error: 'Contact form service is not configured. Please try again later.' },
         { status: 500 }
       );
     }
@@ -51,13 +51,13 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { error: response.data?.message || 'Failed to send message. Please email shinkhalsinha@gmail.com directly.' },
+      { error: response.data?.message || 'Failed to send message. Please try again later.' },
       { status: 400 }
     );
   } catch (error: any) {
     console.error('Contact form submission error:', error?.response?.data || error);
     return NextResponse.json(
-      { error: 'Failed to deliver message. Please reach out directly to shinkhalsinha@gmail.com' },
+      { error: 'Failed to deliver message. Please try again later.' },
       { status: 500 }
     );
   }

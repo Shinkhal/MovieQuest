@@ -1,5 +1,6 @@
 'use client';
 
+import '../genres.css';
 import React, { useState } from 'react';
 import { useMovies, useGenres } from '@/lib/api';
 import { ResultCard } from '@/components/search/ResultCard';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronRight, Sparkles, Film, ArrowUpDown } from 'lucide-react';
+import { ChevronRight, ArrowUpDown } from 'lucide-react';
 
 const FALLBACK_GENRES = [
   { id: 28, name: 'Action' },
@@ -43,7 +44,7 @@ export default function GenrePage() {
   const genres = fetchedGenres.length > 0 ? fetchedGenres : FALLBACK_GENRES;
 
   // Accurately query movies for this genre!
-  const { data, isLoading, error } = useMovies({
+  const { data, isLoading, error, refetch } = useMovies({
     type: 'genre',
     genreId,
     page,
@@ -56,8 +57,8 @@ export default function GenrePage() {
   return (
     <main className="min-h-screen bg-background text-foreground pb-20">
       {/* Header with Breadcrumb */}
-      <section className="border-b border-border/40 bg-gradient-to-b from-primary/10 via-background to-background py-8 px-4">
-        <div className="max-w-7xl mx-auto space-y-3">
+      <section className="genre-results-header">
+        <div className="max-w-7xl mx-auto space-y-6">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-xs text-muted-foreground">
             <Link href="/" className="hover:text-foreground transition-colors">
@@ -73,11 +74,11 @@ export default function GenrePage() {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                {genreName} <span className="text-primary">Films</span>
+              <h1 className="genre-results-title">
+                {genreName}<span className="genre-title-period">.</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
-                Explore popular and top-rated {genreName.toLowerCase()} titles.
+                Find your next watch. Explore {genreName.toLowerCase()} films, from familiar favorites to new discoveries.
               </p>
             </div>
           </div>
@@ -85,7 +86,7 @@ export default function GenrePage() {
       </section>
 
       {/* Main Layout: Sidebar + Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10">
         <div className="flex flex-col md:flex-row gap-8">
           {/* Sidebar */}
           <GenreSidebar genres={genres} />
@@ -101,12 +102,13 @@ export default function GenrePage() {
               <div className="flex items-center gap-2">
                 <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground hidden sm:inline" />
                 <select
+                  aria-label="Sort movies"
                   value={sortBy}
                   onChange={(e) => {
-                    setSortBy(e.target.value as any);
+                    setSortBy(e.target.value as typeof sortBy);
                     setPage(1);
                   }}
-                  className="bg-card text-foreground text-xs sm:text-sm font-medium border border-border/80 rounded-xl px-3 py-1.5 outline-none focus:border-primary transition"
+                  className="bg-card text-foreground text-xs sm:text-sm font-medium border border-border/80 rounded-md px-3 py-2 outline-none focus:border-primary transition"
                 >
                   <option value="popularity.desc">Most Popular</option>
                   <option value="vote_average.desc">Top Rated</option>
@@ -117,10 +119,10 @@ export default function GenrePage() {
 
             {/* Skeletons on loading */}
             {isLoading && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-9">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <div key={i} className="space-y-3">
-                    <Skeleton className="aspect-[2/3] w-full rounded-2xl" />
+                    <Skeleton className="aspect-[2/3] w-full rounded-md" />
                     <Skeleton className="h-4 w-3/4 rounded" />
                     <Skeleton className="h-3 w-1/2 rounded" />
                   </div>
@@ -134,14 +136,16 @@ export default function GenrePage() {
                 <p className="text-destructive font-medium mb-4">
                   Failed to load movies for {genreName}.
                 </p>
-                <Button onClick={() => setPage(1)}>Try Again</Button>
+                <Button onClick={() => refetch()}>Try Again</Button>
               </div>
             )}
+
+            {!isLoading && !error && data?.results.length === 0 && <div className="py-20 text-center"><h2 className="text-xl font-medium">No films here yet</h2><p className="mt-2 text-muted-foreground">Try another genre or change the sort order.</p><Link href="/genres" className="mt-5 inline-block underline">Browse genres</Link></div>}
 
             {/* Movie grid */}
             {!isLoading && data && data.results.length > 0 && (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-9">
                   {data.results.map((movie) => (
                     <ResultCard key={movie.id} movie={movie} />
                   ))}
